@@ -1,10 +1,11 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0;font:14px Segoe UI,sans-serif;background:#0d2236;color:#eaf4ff}
 #nav{display:flex;flex-wrap:wrap;gap:5px;padding:8px}button{background:#17395a;color:#fff;border:1px solid #4a7ba6;padding:6px 11px;border-radius:4px;cursor:pointer}button.on{background:#ffb703;color:#000}
-#v{height:540px;touch-action:none}#txt{padding:6px 14px;line-height:1.5}b{color:#ffd166}</style>
+#v{height:540px;touch-action:none}#txt{padding:6px 14px;line-height:1.5}#txt ul{background:#0003;padding:8px 28px;border-radius:6px}b{color:#ffd166}</style>
 <div id="nav"></div><div id="v"></div><div id="txt"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+const CALC=[["Entrées : sel 11,0 + eau 31,8 = 42,8 t/h", "Sortie S1 = 42,8 t/h", "Avec le recycle de 0,20 t/h on aurait 43,0 t/h : à vérifier dans le flowsheet", "Temps de séjour ≈ 36 m³ ÷ (42,8 ÷ 1,18 t/m³) ≈ 1,0 h (densité supposée)"], ["Entrées : 42,8 + NaOH 0,159 + HCl 0,014 = 42,97 t/h (débit du coagulant non donné)", "Sortie S2 ≈ 43,0 t/h", "NaOH pur : 0,32 × 159 = 50,9 kg/h ; HCl pur : 0,30 × 14 = 4,2 kg/h"], ["Sortie S3 = 43,0 − boue 1,772 = 41,23 t/h", "NaCl dans S3 = 41,2 × 0,256 = 10,55 t/h", "Eau dans S3 (hors autres sels) ≈ 41,2 − 10,55 = 30,65 t/h"], ["Eau évaporée = V1 0,73 + V2 2,13 = 2,86 t/h", "S4 = 41,2 − 2,86 = 38,34 t/h", "Chaleur de la vapeur vive ≈ 3900 kg/h × 2230 kJ/kg ÷ 3600 ≈ 2416 kW", "3,90 t/h de vapeur pour 0,73 t/h évaporée à l'effet 1 : le préchauffage doit être justifié"], ["S5 = 38,3 − vapeur 26,7 = 11,6 t/h", "Chaleur par kg évaporé = 16887 × 3600 ÷ 26700 ≈ 2277 kJ/kg"], ["Sel humide = 11,6 − purge 1,24 = 10,36 ≈ 10,4 t/h"], ["Sel sec = 10,4 − eau évaporée 0,222 = 10,18 ≈ 10,2 t/h", "Chaleur latente ≈ 222 × 2360 ÷ 3600 ≈ 146 kW ; chauffage indiqué : 230 kW"], ["Sur-taille = 2 % × 10,2 = 0,20 t/h", "Sel conforme = 10,2 − 0,2 = 10,0 t/h"], ["Additifs = 0,15 + 0,30 = 0,45 kg/h", "S9 = 10 000 + 0,45 = 10 000,45 kg/h ≈ 10,0 t/h"], ["Sacs = 10 000 ÷ 50 = 200 sacs/h", "Sacs par palette = 200 ÷ 5 = 40"]];
 const E=__ETAPES__,T=THREE,$=i=>document.getElementById(i),R=Math.random;
 const EAU=0x3aa0ff,VAP=0xff8c42,SEL=0xffffff,BOUE=0x9c6b4a,ACIER=0xb8c7d6,AIR=0xff5d5d;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,2,.1,200),rd=new T.WebGLRenderer({antialias:true});
@@ -83,7 +84,7 @@ const S=[
  IN('sel 10 t/h',-1,5.2);OUT('200 sacs de 50 kg/h',5.5,-.5)}];
 
 function montrer(i){cur=(i+10)%10;if(G)scene.remove(G);G=new T.Group();scene.add(G);anim=[];S[cur]();
- const e=E[cur];$('txt').innerHTML=`<h3>${cur+1}. ${e.nom} : ${e.appareil}</h3><p>${e.explication}</p><p><b>Entre :</b> ${e.entre}<br><b>Sort :</b> ${e.sort}<br><b>Conditions :</b> ${e.conditions}<br><b>Cours :</b> ${e.cours}</p>`;
+ const e=E[cur];$('txt').innerHTML=`<h3>${cur+1}. ${e.nom} : ${e.appareil}</h3><p>${e.explication}</p><p><b>Entre :</b> ${e.entre}<br><b>Sort :</b> ${e.sort}<br><b>Conditions :</b> ${e.conditions}<br><b>Cours :</b> ${e.cours}</p><h3>Calcul des entrées et sorties</h3><ul>${CALC[cur].map(x=>`<li>${x}</li>`).join('')}</ul>`;
  document.querySelectorAll('[data-i]').forEach(b=>b.className=+b.dataset.i==cur?'on':'')}
 const nav=$('nav'),bouton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);nav.appendChild(b);return b};
 E.forEach((e,i)=>bouton(i+1+'. '+e.nom,()=>montrer(i)).dataset.i=i);

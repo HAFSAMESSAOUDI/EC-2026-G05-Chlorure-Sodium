@@ -12,7 +12,12 @@ import streamlit as st
 from pathlib import Path
 import streamlit.components.v1 as components
 from procede import page_html, page_interieur
-from extras import STYLE, page_cours, page_logiciels, page_galerie, courbes_python, entete
+from extras import STYLE, page_cours, page_logiciels, page_galerie, courbes_python
+from dashboard import entete, menu, afficher_dashboard
+from chatbot import afficher_chat
+from page_nacl import afficher_nacl
+from extras import page_articles
+from page_resultats import afficher_resultats
 from accueil import afficher_accueil
 from page_comparaison import afficher_comparaison
 from fpdf import FPDF
@@ -394,26 +399,23 @@ def aller(page):
 
 
 PAGES = [
-    ("comparaison", "⚖️", "Simulation et comparaison", "Données modifiables, schéma, Python et DWSIM"),
-    ("interieur", "🔍", "3D : intérieur des appareils", "Voir dedans, étape par étape"),
+    ("resultats", "🏭", "Mes simulations DWSIM et Python", "Flowsheets et comparaison"),
     ("cours", "🎓", "Cours", "Vaporisation, cristallisation, courbes, exemple"),
-    ("logiciels", "📈", "Aspen, HYSYS, DWSIM", "Saisie des débits et comparaison des courbes"),
-    ("galerie", "🖼️", "Photos et références", "Illustrations et bibliographie"),
-    ("procede", "🏭", "Procédé 10 étapes", "Flowsheet style DWSIM, simulation 3D et cours"),
-    ("calcul", "📐", "Calcul", "Bilans de matière et d'énergie, équations et valeurs"),
+    ("galerie", "📰", "Cours en ligne et articles", "Liens, références et photos"),
+    ("interieur", "🔍", "3D : intérieur des appareils", "Voir dedans, étape par étape"),
     ("simpy", "🐍", "Simulation Python", "Simulateur, nombre d'effets, sensibilité, solubilité"),
-    ("dwsim", "🧪", "Simulation DWSIM", "Mini-simulation à 1 effet et comparaison avec Python"),
-    ("guide", "📘", "Guide d'utilisation", "Comment saisir les données, guide en PDF"),
-    ("resume", "📝", "Résumé", "Résumé des résultats en une page (PDF)"),
+    ("calcul", "📐", "Calcul", "Bilans de matière et d'énergie, équations et valeurs"),
+    ("comparaison", "⚖️", "Simulation et comparaison", "Données modifiables, schéma, Python et DWSIM"),
     ("rapport", "📄", "Rapport général", "Rapport complet généré automatiquement (PDF)"),
+    ("guide", "📘", "Guide d'utilisation", "Comment saisir les données, guide en PDF"),
+    ("chat", "💬", "Chatbot", "Posez vos questions"),
 ]
 
 # ---- Paramètres (toujours rendus pour conserver les valeurs ; masqués sur l'accueil)
-if st.session_state.page in ("home", "interieur", "procede", "cours", "galerie", "guide"):
-    st.markdown("<style>[data-testid='stSidebar'],[data-testid='stSidebarCollapsedControl']"
-                "{display:none}</style>", unsafe_allow_html=True)
 with st.sidebar:
-    st.header("Paramètres du procédé")
+    menu(PAGES, aller)
+    boite = st.expander("⚙️ Paramètres du procédé", expanded=True)
+with boite:
     st.caption("Ces valeurs changent les résultats, les courbes et les schémas de cette page.")
     F = st.number_input("Débit d'alimentation F (kg/s)", 0.1, 1000.0, 10.0, key="F")
     xF = st.number_input("Fraction massique NaCl, alimentation xF (-)", 0.01, 0.25, 0.20, format="%.3f", key="xF")
@@ -443,23 +445,10 @@ entete()
 
 # ============================ ACCUEIL ============================
 if page == "home":
-    st.markdown(f"<div class='hero'><div class='hero-logo'></div>"
-                "<h1>Évaporation multi-effets<br>et cristallisation du NaCl</h1>"
-                f"<p>Groupe 05 · {AUTEURS}<br>Évaporation et Cristallisation 2026</p></div>",
-                unsafe_allow_html=True)
-    st.image("fond.jpg")
-    afficher_accueil(P, resoudre, pdf_bytes, aller)
-    st.subheader("Toutes les parties")
-    with st.container(key="home"):
-        for ligne in (PAGES[i:i + 3] for i in range(0, len(PAGES), 3)):
-            cols = st.columns(3, gap="large")
-            for col, (cle, icone, titre, desc) in zip(cols, ligne):
-                with col:
-                    st.button(f"{icone}  {titre}", key=f"nav_{cle}", on_click=aller, args=(cle,), width="stretch")
-                    st.caption(desc)
-    st.write("")
-    st.markdown(f"<p style='text-align:center'>📘 <a href='{DOC_URL}'>Documentation scientifique</a> · "
-                f"💻 <a href='{DEPOT_URL}'>Dépôt GitHub</a></p>", unsafe_allow_html=True)
+    if erreur:
+        st.error(erreur)
+    else:
+        afficher_dashboard(P, res, pression_saturation_kpa, chaleur_latente, aller)
     st.stop()
 
 # ============================ PAGES INTERNES ============================
@@ -467,20 +456,26 @@ titres = {c: f"{i} {t}" for c, i, t, _ in PAGES}
 st.button("← Retour à l'accueil", on_click=aller, args=("home",), key="retour")
 st.title(titres[page])
 
-if page not in ("guide", "comparaison", "interieur", "procede", "cours", "galerie") and erreur:
+if page not in ("guide", "resultats", "chat", "comparaison", "interieur", "procede", "cours", "galerie") and erreur:
     st.error(erreur)
     st.stop()
 
 # ---------------------------------- PROCÉDÉ 10 ÉTAPES
-if page == "comparaison":
+if page == "resultats":
+    afficher_resultats()
+
+elif page == "chat":
+    afficher_chat(P, None if erreur else res)
+
+elif page == "comparaison":
     afficher_comparaison({"F": F * 3600, "xF": xF, "xL": xL, "TF": TF,
                           "T_evap": un_effet(P, res)["T_ebu"], "EPE": epe[-1]})
 
 elif page == "interieur":
     if hasattr(st, "iframe"):
-        st.iframe(page_interieur(), height=900)
+        st.iframe(page_interieur(), height=1150)
     else:
-        components.html(page_interieur(), height=900, scrolling=True)
+        components.html(page_interieur(), height=1150, scrolling=True)
 
 elif page == "procede":
     if hasattr(st, "iframe"):
@@ -499,7 +494,7 @@ elif page == "cours":
 elif page == "logiciels":
     page_logiciels(P, resoudre, un_effet)
 elif page == "galerie":
-    page_galerie()
+    page_articles()
 
 # ---------------------------------- CALCUL
 elif page == "calcul":
@@ -530,6 +525,7 @@ elif page == "calcul":
 
 # ---------------------------------- SIMULATION PYTHON
 elif page == "simpy":
+    afficher_nacl()
     st.subheader("Flowsheet Python : 10 étapes")
     st.image("photos/flowsheet_sel_10_etapes.png")
     st.image("photos/illustration_procede.jpg", caption="Illustration du procédé")

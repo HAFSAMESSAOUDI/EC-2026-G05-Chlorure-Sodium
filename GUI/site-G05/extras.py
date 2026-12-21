@@ -202,3 +202,27 @@ def entete():
 </style>
 <div style="display:flex;align-items:center;gap:14px"><img src="data:image/svg+xml;base64,{logo}" width="60">
 <div><div style="font-size:1.9rem;font-weight:700;color:#0b3d66">{NOM}</div><div>{SLOGAN}</div></div></div>""", unsafe_allow_html=True)
+
+
+LIENS = {
+    "📚 Cours en ligne": [
+        ("Opérations unitaires fluide/solide, cristallisation (Univ. Béjaïa)", "https://elearning.univ-bejaia.dz/mod/resource/view.php?id=366278"),
+        ("Génie des séparations, cristallisation (Univ. El Oued)", "https://archives.univ-eloued.dz/bitstreams/db90b604-c3e9-4f03-bc5a-2b7604696427/download"),
+        ("Opérations unitaires 3e année (Univ. Guelma)", "https://dspace.univ-guelma.dz/jspui/bitstream/123456789/15845/1/BAHLOUL%20ABIDA%20OPRATION%20UNITAIRES.pdf"),
+        ("Évaporation et cristallisation, plan de module (Univ. Souk Ahras)", "https://univ-soukahras.dz/fr/module/4576"),
+    ],
+    "📰 Articles et projets": [
+        ("Fabrication du sel sous vide, simulation DWSIM (FOSSEE)", "https://dwsim.fossee.in/flowsheeting-project/download/project-file/404"),
+        ("Pré-dimensionnement d'une usine de sel par vacuum pan (ITS, résumé)", "https://repository.its.ac.id/100531/"),
+        ("Chauffage des évaporateurs : simple et multiples effets (GEA, industriel)", "https://www.gea.com/fr/articles/thermal-separation-heating-options/index.jsp?i=beverage"),
+        ("Dessalement : multiple effet et compression de vapeur (article technique)", "https://perso.ens-lyon.fr/timothee.audinet-de-pieuchon/fichiers/LC4_TI_Dessalement_eau_de_mer.pdf"),
+    ],
+}
+
+
+def page_articles():
+    for titre, liens in LIENS.items():
+        st.subheader(titre)
+        for nom, url in liens:
+            st.markdown(f"- [{nom}]({url})")
+    page_galerie()
