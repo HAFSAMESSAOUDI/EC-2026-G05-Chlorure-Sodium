@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;font:14px Segoe UI,sans-serif;background:#0d2236;color:#eaf4ff}
+#nav{display:flex;flex-wrap:wrap;gap:5px;padding:8px}button{background:#17395a;color:#fff;border:1px solid #4a7ba6;padding:6px 11px;border-radius:4px;cursor:pointer}button.on{background:#ffb703;color:#000}
+#v{height:540px;touch-action:none}#txt{padding:6px 14px;line-height:1.5}b{color:#ffd166}</style>
+<div id="nav"></div><div id="v"></div><div id="txt"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const E=__ETAPES__,T=THREE,$=i=>document.getElementById(i),R=Math.random;
+const EAU=0x3aa0ff,VAP=0xff8c42,SEL=0xffffff,BOUE=0x9c6b4a,ACIER=0xb8c7d6,AIR=0xff5d5d;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,2,.1,200),rd=new T.WebGLRenderer({antialias:true});
+$('v').appendChild(rd.domElement);scene.background=new T.Color('#0d2236');
+const taille=()=>{const w=$('v').clientWidth||900;rd.setSize(w,540);cam.aspect=w/540;cam.updateProjectionMatrix()};onresize=taille;taille();
+let G,anim=[],cur=0,pause=false,a=.25,el=.2,d=19;
+const mat=(c,o=1)=>new T.MeshStandardMaterial({color:c,side:T.DoubleSide,transparent:o<1,opacity:o,depthWrite:o==1,metalness:.3,roughness:.45});
+const add=(g,c,x=0,y=0,z=0,o=1)=>{const m=new T.Mesh(g,mat(c,o));m.position.set(x,y,z);G.add(m);return m};
+const box=(w,h,p,c,x,y,z,o)=>add(new T.BoxGeometry(w,h,p),c,x,y,z,o);
+const cyl=(r,h,c,x,y,z,o,r2=r)=>add(new T.CylinderGeometry(r,r2,h,24),c,x,y,z,o);
+// cuve coupée : seule la moitié arrière est dessinée
+function cuve(x,y,r,h,cone){add(new T.CylinderGeometry(r,r,h,40,1,true,Math.PI/2,Math.PI),ACIER,x,y);
+ if(cone)add(new T.CylinderGeometry(r,.25,cone,40,1,true,Math.PI/2,Math.PI),ACIER,x,y-h/2-cone/2);else cyl(r,.15,ACIER,x,y-h/2,0,.6)}
+const liquide=(x,y,r,h,c=EAU)=>cyl(r*.96,h,c,x,y,0,.22);
+function grains(n,c,s,pos,cube=true){const g=cube?new T.BoxGeometry(s,s,s):new T.SphereGeometry(s/2,7,7),m=mat(c);
+ for(let i=0;i<n;i++){const o=new T.Mesh(g,m),k=[R(),R(),R()];G.add(o);anim.push(t=>pos(o,k,t))}}
+const frac=v=>v-Math.floor(v);
+function tuyau(pts,c,n=14,cube=false){const k=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'catmullrom',.02);
+ add(new T.TubeGeometry(k,50,.22,8),c,0,0,0,.25);
+ grains(n,c,cube?.26:.24,(o,r,t)=>o.position.copy(k.getPointAt(frac(t*.25+r[0]))),cube)}
+const tourne=(x,y,z,r,c,v,dia)=>grains(dia||90,c,.2,(o,k,t)=>{const q=k[0]*6.28+t*v,rr=r*Math.sqrt(k[1]);o.position.set(x+rr*Math.cos(q),y+(k[2]-.5)*z,rr*Math.sin(q))});
+function agitateur(x,haut,bas){cyl(.08,haut-bas,0x555f6b,x,(haut+bas)/2,0);const p=box(1.6,.28,.12,0xffb703,x,bas,0);anim.push(t=>p.rotation.y=t*4)}
+function label(txt,x,y,c='#ffffff'){const cv=document.createElement('canvas');cv.width=512;cv.height=64;const g=cv.getContext('2d');
+ g.font='bold 30px sans-serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#06131f';g.strokeText(txt,256,42);g.fillStyle=c;g.fillText(txt,256,42);
+ const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false}));s.position.set(x,y,1);s.scale.set(6,.75,1);G.add(s)}
+const IN=(t,x,y)=>label('ENTRÉE : '+t,x,y,'#7dffa0'),OUT=(t,x,y)=>label('SORTIE : '+t,x,y,'#ff9d9d');
+
+const S=[
+()=>{cuve(0,0,3,5);liquide(0,-.7,3,3.4);agitateur(0,3.5,-1.8);tourne(0,-.8,3,2.6,EAU,1.5);
+ grains(70,SEL,.3,(o,k,t)=>{const f=frac(t*.2+k[0]);o.position.set((k[1]-.5)*3,4-f*6,(k[2]-.5)*2);o.scale.setScalar(f<.4?1:1.6-f*1.5)});
+ tuyau([[-7,0,0],[-3,0,0]],EAU);tuyau([[0,6,0],[0,3,0]],SEL,10,true);tuyau([[3,-2,0],[7,-2,0]],EAU);
+ IN('eau 31,8 t/h',-6,1);IN('sel brut 11 t/h',0,6.5);OUT('saumure 42,8 t/h',6,-3);label('Le sel se dissout',0,-3.6)},
+()=>{[-4.4,0,4.4].forEach((x,i)=>{cuve(x,0,1.8,4.5);liquide(x,-.4,1.8,3.4);agitateur(x,3,-1.4);tourne(x,-.4,3,1.6,EAU,2,30);
+ IN(['NaOH','coagulant','HCl'][i],x,4.4);tuyau([[x,4,0],[x,2.3,0]],[0xc77dff,0x80ed99,0xffd166][i],6);
+ if(i<2){tuyau([[x+1.8,0,0],[x+2.6,0,0]],EAU,4);grains(25,BOUE,.18+i*.14,(o,k,t)=>o.position.set(x+(k[0]-.5)*2.6,1-frac(t*.15+k[1])*3,(k[2]-.5)*1.6),false)}});
+ IN('saumure brute',-6.6,-3);OUT('saumure + Mg(OH)2',5.5,-3);tuyau([[-9,-1.5,0],[-6.2,-1.5,0]],EAU);tuyau([[6.2,-1.5,0],[9,-1.5,0]],EAU)},
+()=>{cuve(-2,1,3.2,3,2.4);liquide(-2,1,3.2,2.8);grains(130,BOUE,.22,(o,k,t)=>{const f=frac(t*.12+k[0]),r=2.8*k[1]*(1-f*.8),q=k[2]*6.28;o.position.set(-2+r*Math.cos(q),2-f*4.6,r*Math.sin(q))},false);
+ cuve(4,0,1.2,4.5);for(let i=0;i<4;i++)box(2,.12,1,0x8d99ae,4,1.3-i*.9,-.4);
+ tuyau([[-8,2,0],[-4,2,0]],EAU);tuyau([[1,2.2,0],[2.6,2.2,0],[4,2.2,0],[4,-2.6,0],[8,-2.6,0]],EAU,22);tuyau([[-2,-3,0],[-2,-5,0]],BOUE,8);
+ IN('saumure',-7,3);OUT('saumure claire 41,2 t/h',6,-3.6);OUT('boue 1,77 t/h',-2,-5.6);label('Les solides décantent',-2,3.6);label('Filtre',4,3.2)},
+()=>{[-3.2,3.2].forEach((x,i)=>{cuve(x,.8,2,5.5,1.4);liquide(x,-.6,2,2.6);
+ for(let j=-3;j<=3;j++)cyl(.1,2.4,0xd98c5f,x+j*.45,-.8,-.5);
+ grains(45,0xdff6ff,.22,(o,k,t)=>{const f=frac(t*.5+k[0]);o.position.set(x+(k[1]-.5)*3,-1.8+f*2.6,(k[2]-.5)*1.5);o.scale.setScalar(.4+f)},false);
+ grains(35,VAP,.18,(o,k,t)=>o.position.set(x+(k[1]-.5)*3,.8+frac(t*.3+k[0])*2.7,(k[2]-.5)*1.5),false);label('Effet '+(i+1)+(i?' : 85 °C':' : 110 °C'),x,-4.4)});
+ tuyau([[-8,-.8,0],[-5.2,-.8,0]],VAP);tuyau([[-3.2,3.6,0],[-3.2,4.6,0],[0,4.6,0],[0,-.8,0],[1.2,-.8,0]],VAP,20);tuyau([[3.2,3.6,0],[3.2,5,0],[7,5,0]],VAP);
+ tuyau([[-7,-2.2,0],[-4,-2.2,0]],EAU);tuyau([[-1.2,-2.2,0],[1.2,-2.2,0]],EAU,7);tuyau([[4,-3,0],[8,-3,0]],EAU);
+ IN('vapeur 3,9 t/h',-7,0);IN('saumure',-6.5,-3);OUT('V2 vers MVR',6.5,6);OUT('saumure saturée',6.5,-4)},
+()=>{cuve(-1,1,3,5,2);liquide(-1,.3,3,3.6);tourne(-1,0,3.4,2.5,EAU,1,40);
+ grains(160,SEL,.2,(o,k,t)=>{const f=frac(t*.1+k[0]),r=2.5*Math.sqrt(k[1])*(1-f*.6),q=k[2]*6.28+t*1.4;o.position.set(-1+r*Math.cos(q),2-f*4.6,r*Math.sin(q));o.scale.setScalar(.4+f*1.6)});
+ cuve(4.5,0,1,4);for(let j=-1;j<2;j++)cyl(.14,3.8,0xd98c5f,4.5+j*.45,0,-.3);
+ const p=cyl(.7,.6,0x1d70b8,1.5,-4,0);p.rotation.x=Math.PI/2;anim.push(t=>p.rotation.y=t*6);
+ tuyau([[-1,-3.6,0],[-1,-4,0],[1.5,-4,0],[4.5,-4,0],[4.5,-2,0],[4.5,2,0],[4.5,2.6,0],[2,2.2,0]],EAU,30);
+ tuyau([[8,0,0],[5.4,0,0]],VAP,8);tuyau([[-1,3.6,0],[-1,5.5,0],[-6,5.5,0]],VAP);tuyau([[-2,-3,0],[-4,-4,0],[-8,-4,0]],SEL,16,true);
+ IN('vapeur 85 °C',7,1);OUT('vapeur',-5,6.3);OUT('boue de cristaux',-6.5,-5);label('Les cristaux naissent et grossissent',-1,4.2);label('Pompe',1.5,-5.2)},
+()=>{const g=new T.Group();G.add(g);const c=new T.Mesh(new T.CylinderGeometry(2.6,2.6,5,24,6,true),new T.MeshBasicMaterial({color:ACIER,wireframe:true}));c.rotation.z=Math.PI/2;g.add(c);anim.push(t=>g.rotation.x=t*5);
+ grains(160,SEL,.26,(o,k,t)=>{const q=k[0]*6.28+t*5;o.position.set((k[1]-.5)*4.6,2.45*Math.cos(q),2.45*Math.sin(q))});
+ grains(90,EAU,.17,(o,k,t)=>{const f=frac(t+k[0]),q=k[2]*6.28,r=2.6+f*1.5;o.position.set((k[1]-.5)*4.6,r*Math.cos(q)-f*f,r*Math.sin(q))},false);
+ tuyau([[-7,0,0],[-2.5,0,0]],SEL,16,true);tuyau([[2.5,-1.5,0],[4,-3,0],[7,-3,0]],SEL,12,true);tuyau([[0,-4,0],[0,-5.5,0],[-4,-5.5,0]],EAU);
+ IN('boue de sel',-6,1);OUT('sel humide 10,4 t/h',6,-4);OUT('liqueur-mère et purge',-4,-6.3);label('Panier tournant',0,4)},
+()=>{box(10,4,.1,ACIER,0,0,-1.6,.5);for(let i=0;i<20;i++)box(.3,.1,3,0x8d99ae,-4.75+i*.5,-1.6,0);
+ grains(220,SEL,.2,(o,k,t)=>{const f=frac(t*.07+k[0]);o.position.set(-4.8+f*9.6,-1.4+Math.abs(Math.sin(t*4+k[1]*7))*1.8*k[1],(k[2]-.5)*2.6)});
+ [-2.5,1].forEach(x=>tuyau([[x,-5,0],[x,-1.8,0]],AIR,9));tuyau([[3.5,-5,0],[3.5,-1.8,0]],EAU,9);tuyau([[0,1.8,0],[0,5,0]],0xc8d6e5);
+ tuyau([[-8,1,0],[-5,-.5,0]],SEL,10,true);tuyau([[5,-1.2,0],[8,-2,0]],SEL,10,true);
+ IN('air chaud',-2,-5.6);IN('air froid',4,-5.6);IN('sel humide',-7,2);OUT('air humide',0,5.6);OUT('sel sec',7,-3)},
+()=>{const g=box(9,.2,3,0x8d99ae,0,0,0,.35);g.rotation.z=-.14;anim.push(t=>g.position.y=Math.sin(t*30)*.07);
+ grains(200,SEL,.16,(o,k,t)=>{const f=frac(t*.12+k[0]),gros=k[1]<.08,x=-4.5+f*9,h=.3-x*.14;o.scale.setScalar(gros?2.6:1);
+  o.position.set(x,gros||f<k[2]?h:h-(f-k[2])*9,(frac(k[1]*13)-.5)*2.6);if(o.position.y<-3.5)o.position.y=-3.5});
+ box(8,.2,3,ACIER,0,-3.8,0);tuyau([[-6,4,0],[-4.5,1.2,0]],SEL,10,true);tuyau([[4.5,-.5,0],[7,-.5,0]],SEL,3,true);tuyau([[2,-3.8,0],[2,-5.5,0],[6,-5.5,0]],SEL,14,true);
+ IN('sel sec 10,2 t/h',-5,4.8);OUT('sur-taille 2 % (recyclée)',6,.6);OUT('sel conforme 10 t/h',5,-6.3)},
+()=>{cuve(0,.0,2,4,0);cyl(.8,1.4,0x8d99ae,0,3.6,0,.8,.3);agitateur(0,2,-1.5);tourne(0,-1,1.6,1.8,SEL,2,120);
+ grains(30,0xffd166,.18,(o,k,t)=>o.position.set((k[1]-.5)*.5,3-frac(t*.5+k[0])*4,(k[2]-.5)*.5),false);
+ tuyau([[-7,.5,0],[-2,.5,0]],SEL,14,true);tuyau([[2,-1.5,0],[7,-1.5,0]],SEL,14,true);
+ IN('sel criblé',-5.5,1.7);IN('KIO3 + anti-agglomérant',0,5);OUT('sel iodé',6,-2.6)},
+()=>{cyl(2,3,ACIER,-1,3,0,.35,.4);grains(90,SEL,.22,(o,k,t)=>{const f=frac(t*.4+k[0]),r=(1-f)*1.6*k[1]+.15,q=k[2]*6.28;o.position.set(-1+r*Math.cos(q),4.3-f*5.5,r*Math.sin(q))});
+ box(16,.25,3,0x44556b,1,-3.6,0);for(let i=0;i<4;i++){const s=box(1.8,2.2,1.2,0xf4f1de,0,-2.4,0);anim.push(t=>s.position.x=-1+frac(t*.15+i/4)*9)}
+ IN('sel 10 t/h',-1,5.2);OUT('200 sacs de 50 kg/h',5.5,-.5)}];
+
+function montrer(i){cur=(i+10)%10;if(G)scene.remove(G);G=new T.Group();scene.add(G);anim=[];S[cur]();
+ const e=E[cur];$('txt').innerHTML=`<h3>${cur+1}. ${e.nom} : ${e.appareil}</h3><p>${e.explication}</p><p><b>Entre :</b> ${e.entre}<br><b>Sort :</b> ${e.sort}<br><b>Conditions :</b> ${e.conditions}<br><b>Cours :</b> ${e.cours}</p>`;
+ document.querySelectorAll('[data-i]').forEach(b=>b.className=+b.dataset.i==cur?'on':'')}
+const nav=$('nav'),bouton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);nav.appendChild(b);return b};
+E.forEach((e,i)=>bouton(i+1+'. '+e.nom,()=>montrer(i)).dataset.i=i);
+bouton('Pause',b=>{pause=!pause;b.textContent=pause?'Lecture':'Pause'});bouton('Suivant',()=>montrer(cur+1));
+scene.add(new T.HemisphereLight(0xffffff,0x334466,1));const l=new T.DirectionalLight(0xffffff,.5);l.position.set(4,8,10);scene.add(l);
+let px,py;const c=rd.domElement;c.onpointerdown=e=>{px=e.clientX;py=e.clientY;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!e.buttons)return;a-=(e.clientX-px)*.008;el=Math.max(-.3,Math.min(1.2,el+(e.clientY-py)*.005));px=e.clientX;py=e.clientY};
+c.onwheel=e=>{e.preventDefault();d=Math.max(8,Math.min(45,d+e.deltaY*.02))};
+montrer(0);let temps=0,av=0;
+(function boucle(n=0){requestAnimationFrame(boucle);if(!pause)temps+=Math.min(.05,(n-av)/1000);av=n;anim.forEach(f=>f(temps));
+ const k=d*Math.max(1,1.6/cam.aspect);cam.position.set(k*Math.sin(a)*Math.cos(el),k*Math.sin(el),k*Math.cos(a)*Math.cos(el));cam.lookAt(0,0,0);rd.render(scene,cam)})();
+</script>

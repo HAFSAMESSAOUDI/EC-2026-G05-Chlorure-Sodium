@@ -1,0 +1,12 @@
+SITE WEB G05 - Evaporation multi-effets et cristallisation du NaCl
+
+LANCER (Windows) : double-clic sur lancer.bat
+Le navigateur s'ouvre sur http://localhost:8501
+
+A LA MAIN (terminal ouvert DANS ce dossier) :
+    python -m pip install -r requirements.txt
+    python -m streamlit run app.py
+
+IMPORTANT : lancer la commande depuis le dossier site-G05, pour que le dossier
+.streamlit (theme clair, bouton Deploy masque) soit pris en compte.
+Pour arreter : Ctrl + C dans le terminal.

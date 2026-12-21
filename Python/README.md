@@ -1,7 +1,16 @@
-# Modèles scientifiques Python
+# Modèle Python
 
-Déposer les sources, les données d'entrée et un fichier `requirements.txt` avec les versions des dépendances. Indiquer la version Python retenue et la commande de lancement réelle.
+Le script fourni est `modele_sel.py`. Il s'agit d'un modèle préliminaire de bilans matière/énergie dont plusieurs paramètres sont explicitement des hypothèses.
 
-Séparer les bilans, les propriétés thermodynamiques, les équilibres solide-liquide, le solveur et les scénarios. Ajouter les contrôles utiles : fermeture des bilans, cohérence des unités, valeurs limites et comparaison à des données de référence.
+Installation depuis la racine :
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python -m pip install -r Python/requirements.txt
+```
 
-Aucun modèle scientifique n'est implémenté dans cette structure initiale.
+Exécution :
+```powershell
+.\.venv\Scripts\python Python/modele_sel.py
+```
+
+Les hypothèses, limites et précautions sont décrites dans `docs/06_modele_python.rst`.

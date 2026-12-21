@@ -1,7 +1,14 @@
 # Simulation DWSIM
 
-Déposer ici le fichier natif DWSIM et les données nécessaires à son ouverture.
+Déposer ici le fichier natif de simulation DWSIM et les données nécessaires à son ouverture.
 
-À préciser : version DWSIM, composants, unités, paquet thermodynamique, paramètres d'interaction, données de solubilité, hypothèses, spécifications des équipements, méthode de convergence et scénario nominal.
+À documenter après finalisation :
+- version de DWSIM ;
+- composants et système d'unités ;
+- méthode thermodynamique et paramètres ;
+- conditions des courants d'alimentation ;
+- spécifications des équipements ;
+- critères de convergence ;
+- traitement de la cristallisation solide–liquide.
 
-Pour les électrolytes, hydrates ou mélanges multisalins, justifier les capacités et limites du modèle utilisé. Distinguer les opérations simulées directement de celles calculées par un modèle externe. Ne pas assimiler automatiquement un flash liquide-vapeur à une cristallisation solide-liquide.
+**Important :** un flash liquide–vapeur ne représente pas automatiquement une cristallisation solide–liquide. Toute partie calculée hors DWSIM doit être identifiée.

@@ -9,3 +9,6 @@ __pycache__/
 docs/_build/
 .DS_Store
 Thumbs.db
+
+# Streamlit secrets (do not commit credentials)
+GUI/site-G05/.streamlit/secrets.toml

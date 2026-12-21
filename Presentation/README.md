@@ -1,5 +1,7 @@
-# Présentation finale
+# Présentation du projet
 
-15 diapositives maximum. Déposer les sources éditables et une version facilement consultable.
+Le fichier `Presentation_NaCl_style_effluents.pptx` est la présentation PowerPoint fournie pour le projet du Groupe 05.
 
-Plan suggéré : contexte, objectifs, PFD, hypothèses, bilans, thermodynamique, modèle DWSIM, modèle Python, GUI, résultats, comparaison, optimisation, limites, conclusion et références.
+Elle présente le contexte, le procédé, l'évaporation sous vide à effets multiples, la cristallisation, les bilans énergétiques, l'optimisation, la modélisation DWSIM, le modèle Python, l'interface graphique et la comparaison des résultats.
+
+Avant la soutenance, compléter les éléments signalés dans les diapositives : capture du flowsheet DWSIM réel, capture de l'interface finale et résultats numériques comparatifs vérifiés.
