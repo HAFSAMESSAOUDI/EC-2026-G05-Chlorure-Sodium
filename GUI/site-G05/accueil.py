@@ -1,7 +1,11 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
+
+DOSSIER_APP = Path(__file__).resolve().parent
 
 COURS = [
     ("h2", "1. Vaporisation"),
@@ -34,7 +38,7 @@ def afficher_accueil(P, resoudre, pdf_bytes, aller):
     with gauche:
         st.subheader("📚 Cours")
         st.write("Vaporisation et cristallisation.")
-        st.download_button("📥 Cours en PDF (32 pages)", open("cours_NaCrys.pdf", "rb").read(), "cours_NaCrys.pdf", "application/pdf")
+        st.download_button("📥 Cours en PDF (32 pages)", (DOSSIER_APP / "cours_NaCrys.pdf").read_bytes(), "cours_NaCrys.pdf", "application/pdf")
         st.button("Ouvrir le cours", on_click=aller, args=("cours",), key="a_cours")
     with milieu:
         st.subheader("Cristal de NaCl en 3D")

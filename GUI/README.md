@@ -23,6 +23,7 @@ Le navigateur s'ouvre normalement sur `http://localhost:8501`. On peut aussi dou
 ## Remarques techniques
 
 - L'application est une application Python/Streamlit : elle ne peut pas être publiée comme un simple site statique GitHub Pages. Il faut un hébergement compatible avec Python/Streamlit.
+- Pour la publier sur Streamlit Community Cloud, connecter le compte GitHub, créer une application depuis le dépôt, choisir la branche `main` et le fichier principal `GUI/site-G05/app.py`. Les dépendances sont dans `GUI/site-G05/requirements.txt`. Une fois le déploiement terminé, Streamlit fournit une URL publique.
 - `dwsim_auto.py` est un script séparé d'automatisation DWSIM pour Windows. Il nécessite une installation DWSIM compatible et `pythonnet` ; il n'est pas nécessaire pour lancer l'interface Streamlit.
 - Les valeurs par défaut de l'interface sont pédagogiques et doivent être remplacées par les données validées du projet.
 - La page DWSIM intégrée prépare une mini-simulation à un effet. Elle ne constitue pas à elle seule une simulation complète de cristallisation solide-liquide.

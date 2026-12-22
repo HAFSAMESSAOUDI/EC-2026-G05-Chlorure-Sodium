@@ -25,6 +25,7 @@ from fpdf import FPDF
 DOC_URL = "https://hafsamessaoudi.github.io/EC-2026-G05-Chlorure-Sodium/"
 DEPOT_URL = "https://github.com/HAFSAMESSAOUDI/EC-2026-G05-Chlorure-Sodium"
 AUTEURS = "ESSARRAR Soukaina · MAJJOUD Majda"
+DOSSIER_APP = Path(__file__).resolve().parent
 
 
 # ============================ MODÈLE ============================
@@ -484,10 +485,10 @@ elif page == "procede":
         components.html(page_html(), height=1120, scrolling=True)
 
 elif page == "cours":
-    st.download_button("📥 Cours complet en PDF, avec schémas en couleur", open("cours_NaCrys.pdf", "rb").read(), "cours_NaCrys.pdf", "application/pdf")
+    st.download_button("📥 Cours complet en PDF, avec schémas en couleur", (DOSSIER_APP / "cours_NaCrys.pdf").read_bytes(), "cours_NaCrys.pdf", "application/pdf")
     page_cours(solubilite_nacl, pression_saturation_kpa, chaleur_latente)
     st.subheader("Graphes : vaporisation et cristallisation")
-    for k, img in enumerate(sorted(Path("graphes").glob("*.png"))):
+    for k, img in enumerate(sorted((DOSSIER_APP / "graphes").glob("*.png"))):
         if k % 2 == 0:
             cols = st.columns(2)
         cols[k % 2].image(str(img))
@@ -527,8 +528,8 @@ elif page == "calcul":
 elif page == "simpy":
     afficher_nacl()
     st.subheader("Flowsheet Python : 10 étapes")
-    st.image("photos/flowsheet_sel_10_etapes.png")
-    st.image("photos/illustration_procede.jpg", caption="Illustration du procédé")
+    st.image(str(DOSSIER_APP / "photos" / "flowsheet_sel_10_etapes.png"))
+    st.image(str(DOSSIER_APP / "photos" / "illustration_procede.jpg"), caption="Illustration du procédé")
     courbes_python(P, resoudre)
     t1, t2, t3, t4 = st.tabs(["Simulateur", "Nombre d'effets", "Sensibilité", "Solubilité NaCl"])
     with t1:
