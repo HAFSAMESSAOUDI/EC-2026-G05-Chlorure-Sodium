@@ -1,1 +1,9 @@
 scenario,grandeur,unite,valeur_DWSIM,valeur_Python,ecart_absolu,ecart_relatif_pct,reference_et_commentaire
+base,Saumure clarifiee S3,t/h,41.21,41.18,0.03,0.06,Diapo 13 - bon accord
+base,Eau evaporee totale V1+V2+Vc,t/h,29.54,29.52,0.02,0.07,Diapo 13 - bon accord
+base,Vapeur vive,t/h,3.90,3.90,0.00,0.05,Diapo 13 - bon accord
+base,Temperature du cristalliseur,degC,75.0,75.0,0.0,0.00,Diapo 13 - identique
+base,Pression du cristalliseur,kPa,28.0,28.3,0.3,0.98,Diapo 13 - ecart le plus eleve
+base,Puissance du compresseur MVR,kW,1248,1248,1,0.07,Diapo 13 - bon accord
+base,Chaleur fournie au cristalliseur,kW,19512,19384,128,0.66,Diapo 13 - bon accord
+base,Sel emballe,t/h,10.02,10.00,0.02,0.17,Diapo 13 - bon accord
